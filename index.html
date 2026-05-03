@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kishore L | Level 99 Data Scientist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-pink: #ff006e;
+            --neon-green: #39ff14;
+            --neon-yellow: #ffea00;
+            --dark-bg: #050505;
+            --darker-bg: #020202;
+            --panel-bg: rgba(10, 10, 20, 0.85);
+            --border-glow: rgba(0, 243, 255, 0.3);
+            --text-primary: #e0e0e0;
+            --text-secondary: #888;
+            --xp-color: #ffea00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* CRT Scanline Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9999;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--darker-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 5px;
+        }
+
+        /* Particle Canvas */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* HUD Navigation */
+        .hud-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 3%;
+            background: linear-gradient(180deg, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.8) 100%);
+            border-bottom: 2px solid var(--border-glow);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .hud-logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hud-logo::before {
+            content: '◆';
+            color: var(--neon-purple);
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .hud-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .hud-stat-value {
+            font-size: 1.1rem;
+            color: var(--neon-green);
+            font-weight: 700;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .hud-health-bar {
+            width: 150px;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border-glow);
+        }
+
+        .hud-health-fill {
+            height: 100%;
+            width: 92%;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-yellow));
+            animation: healthPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes healthPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hud-menu {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .hud-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+        }
+
+        .hud-menu a:hover {
+            color: var(--neon-blue);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.1);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Hero Section - Character Select Screen */
+        .hero-game {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 120px 5% 5rem;
+            background: radial-gradient(ellipse at center, rgba(20,0,40,0.5) 0%, transparent 70%);
+        }
+
+        .character-card {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.1), inset 0 0 40px rgba(0, 243, 255, 0.05);
+            animation: cardFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .character-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple), var(--neon-pink), var(--neon-blue));
+            border-radius: 20px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s;
+            animation: borderRotate 3s linear infinite;
+        }
+
+        .character-card:hover::before {
+            opacity: 0.5;
+        }
+
+        @keyframes borderRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .character-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-glow);
+            padding-bottom: 1.5rem;
+        }
+
+        .character-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+            animation: avatarPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 243, 255, 0.4); }
+            50% { box-shadow: 0 0 50px rgba(0, 243, 255, 0.7); }
+        }
+
+        .character-info h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .character-class {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background: rgba(188, 19, 254, 0.2);
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: classGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes classGlow {
+            from { box-shadow: 0 0 5px rgba(188, 19, 254, 0.3); }
+            to { box-shadow: 0 0 20px rgba(188, 19, 254, 0.6); }
+        }
+
+        .character-level {
+            text-align: right;
+        }
+
+        .level-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px var(--neon-yellow);
+        }
+
+        .xp-bar-container {
+            width: 200px;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            border: 1px solid var(--border-glow);
+        }
+
+        .xp-bar {
+            height: 100%;
+            width: 78%;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green));
+            position: relative;
+            animation: xpShimmer 2s linear infinite;
+        }
+
+        .xp-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .character-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-box {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-box:hover::before {
+            left: 100%;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--neon-blue);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 0.3rem;
+        }
+
+        .character-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .game-btn {
+            padding: 1rem 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 2px solid;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-btn-primary {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(188, 19, 254, 0.2));
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .game-btn-primary:hover {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.4), rgba(188, 19, 254, 0.4));
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.4);
+            transform: translateY(-3px);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .game-btn-secondary {
+            background: transparent;
+            border-color: var(--neon-purple);
+            color: var(--neon-purple);
+        }
+
+        .game-btn-secondary:hover {
+            background: rgba(188, 19, 254, 0.2);
+            box-shadow: 0 0 30px rgba(188, 19, 254, 0.3);
+            transform: translateY(-3px);
+        }
+
+        /* Quest Log Section (About) */
+        .quest-section {
+            padding: 6rem 5%;
+            position: relative;
+        }
+
+        .quest-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::before,
+        .section-title::after {
+            content: '◆';
+            color: var(--neon-purple);
+            margin: 0 1rem;
+            animation: rotate 3s linear infinite;
+        }
+
+        .quest-log {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .quest-log::before {
+            content: 'QUEST LOG';
+            position: absolute;
+            top: -12px;
+            left: 2rem;
+            background: var(--darker-bg);
+            padding: 0 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--neon-yellow);
+            letter-spacing: 3px;
+        }
+
+        .quest-item {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .quest-item:last-child {
+            border-bottom: none;
+        }
+
+        .quest-item:hover {
+            background: rgba(0, 243, 255, 0.05);
+            transform: translateX(10px);
+        }
+
+        .quest-checkbox {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--neon-green);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neon-green);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            animation: checkPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes checkPulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(57, 255, 20, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(57, 255, 20, 0.6); }
+        }
+
+        .quest-content h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .quest-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .quest-reward {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--neon-yellow);
+        }
+
+        /* Skill Tree Section */
+        .skill-tree-section {
+            padding: 6rem 5%;
+            background: radial-gradient(ellipse at center, rgba(40,0,60,0.3) 0%, transparent 70%);
+        }
+
+        .skill-tree-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .skill-branch {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            transition: all 0.4s;
+        }
+
+        .skill-branch::before {
+            content: attr(data-branch);
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--darker-bg);
+            padding: 0 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--neon-purple);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .skill-branch:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-purple);
+            box-shadow: 0 20px 50px rgba(188, 19, 254, 0.2);
+        }
+
+        .skill-node {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: rgba(0, 243, 255, 0.03);
+            border-radius: 8px;
+            border-left: 3px solid var(--neon-blue);
+            transition: all 0.3s;
+        }
+
+        .skill-node:hover {
+            background: rgba(0, 243, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .skill-node-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .skill-node-info {
+            flex: 1;
+        }
+
+        .skill-node-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .skill-node-level {
+            font-size: 0.8rem;
+            color: var(--neon-yellow);
+        }
+
+        .skill-bar-mini {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .skill-bar-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            border-radius: 3px;
+            transition: width 1.5s ease-out;
+        }
+
+        /* Inventory Section (Projects) */
+        .inventory-section {
+            padding: 6rem 5%;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .inventory-item {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .inventory-item::before {
+            content: attr(data-rarity);
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        .inventory-item[data-rarity="LEGENDARY"]::before {
+            background: linear-gradient(135deg, #ff006e, #ffea00);
+            color: white;
+            animation: rarityGlow 2s ease-in-out infinite alternate;
+        }
+
+        .inventory-item[data-rarity="EPIC"]::before {
+            background: linear-gradient(135deg, #bc13fe, #00f3ff);
+            color: white;
+        }
+
+        .inventory-item[data-rarity="RARE"]::before {
+            background: linear-gradient(135deg, #00f3ff, #39ff14);
+            color: black;
+        }
+
+        @keyframes rarityGlow {
+            from { box-shadow: 0 0 10px rgba(255, 0, 110, 0.5); }
+            to { box-shadow: 0 0 25px rgba(255, 234, 0, 0.7); }
+        }
+
+        .inventory-item:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--neon-purple);
+            box-shadow: 0 30px 60px rgba(188, 19, 254, 0.2);
+        }
+
+        .item-image {
+            height: 200px;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(188, 19, 254, 0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, var(--panel-bg), transparent);
+        }
+
+        .item-image i {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: itemFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes itemFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .item-details {
+            padding: 1.5rem;
+        }
+
+        .item-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .item-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .item-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .item-stat {
+            padding: 0.3rem 0.8rem;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--neon-blue);
+            transition: all 0.3s;
+        }
+
+        .item-stat:hover {
+            background: var(--neon-blue);
+            color: var(--dark-bg);
+            transform: scale(1.1);
+        }
+
+        /* Achievement Section (Certificates) */
+        .achievements-section {
+            padding: 6rem 5%;
+            background: radial-gradient(ellipse at center, rgba(0,40,40,0.3) 0%, transparent 70%);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .achievement-card {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--neon-yellow), transparent 30%);
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+        }
+
+        .achievement-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-5px) rotate(2deg);
+            border-color: var(--neon-yellow);
+            box-shadow: 0 15px 40px rgba(255, 234, 0, 0.15);
+        }
+
+        .achievement-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(255, 234, 0, 0.2), rgba(255, 0, 110, 0.2));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.8rem;
+            color: var(--neon-yellow);
+            border: 2px solid var(--neon-yellow);
+            animation: achievementPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes achievementPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 234, 0, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(255, 234, 0, 0.6); }
+        }
+
+        .achievement-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--neon-yellow);
+            margin-bottom: 0.5rem;
+        }
+
+        .achievement-source {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Boss Battle Section (Contact) */
+        .boss-section {
+            padding: 6rem 5%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .boss-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .boss-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px rgba(255, 0, 110, 0.5);
+            margin-bottom: 2rem;
+            animation: bossShake 4s ease-in-out infinite;
+        }
+
+        @keyframes bossShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .contact-arena {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .contact-orb {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-orb::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.3), transparent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s;
+        }
+
+        .contact-orb:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .contact-orb:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 20px 40px rgba(0, 243, 255, 0.2);
+        }
+
+        .orb-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+            position: relative;
+            z-index: 1;
+            animation: orbFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .orb-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--neon-blue);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .orb-detail {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Footer */
+        .game-footer {
+            text-align: center;
+            padding: 3rem;
+            border-top: 2px solid var(--border-glow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+        }
+
+        .game-footer span {
+            color: var(--neon-pink);
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--darker-bg);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            margin-bottom: 2rem;
+            animation: loadingPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-glow);
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            animation: loadProgress 2s ease-out forwards;
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hud-menu { display: none; }
+            .character-header { flex-direction: column; align-items: center; text-align: center; }
+            .character-stats-grid { grid-template-columns: 1fr; }
+            .character-actions { flex-direction: column; }
+            .inventory-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">INITIALIZING SYSTEM...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- HUD Navigation -->
+    <nav class="hud-nav">
+        <div class="hud-logo">PLAYER_1</div>
+        <ul class="hud-menu">
+            <li><a href="#hero">Character</a></li>
+            <li><a href="#quest">Quests</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#inventory">Inventory</a></li>
+            <li><a href="#achievements">Trophies</a></li>
+            <li><a href="#boss">Boss</a></li>
+        </ul>
+        <div class="hud-stats">
+            <div class="hud-stat">
+                <span>HP</span>
+                <div class="hud-health-bar">
+                    <div class="hud-health-fill"></div>
+                </div>
+            </div>
+            <div class="hud-stat">
+                <span>MP</span>
+                <span class="hud-stat-value">92%</span>
+            </div>
+            <div class="hud-stat">
+                <span>LVL</span>
+                <span class="hud-stat-value">99</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section - Character Card -->
+    <section class="hero-game" id="hero">
+        <div class="character-card">
+            <div class="character-header">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div class="character-avatar">
+                        <i class="fas fa-user-astronaut"></i>
+                    </div>
+                    <div class="character-info">
+                        <h1>KISHORE_L</h1>
+                        <span class="character-class">Data Scientist Class</span>
+                    </div>
+                </div>
+                <div class="character-level">
+                    <div class="level-badge">LVL 99</div>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar"></div>
+                    </div>
+                    <small style="color: var(--text-secondary);">XP: 78,450 / 100,000</small>
+                </div>
+            </div>
+
+            <div class="character-stats-grid">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fas fa-brain"></i></div>
+                    <div class="stat-value">INT 95</div>
+                    <div class="stat-label">Intelligence</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fas fa-code"></i></div>
+                    <div class="stat-value">DEX 88</div>
+                    <div class="stat-label">Dexterity</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="stat-value">DEF 82</div>
+                    <div class="stat-label">Defense</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="stat-value">SPD 85</div>
+                    <div class="stat-label">Speed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fas fa-heart"></i></div>
+                    <div class="stat-value">VIT 90</div>
+                    <div class="stat-label">Vitality</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fas fa-magic"></i></div>
+                    <div class="stat-value">MP 92</div>
+                    <div class="stat-label">Mana</div>
+                </div>
+            </div>
+
+            <p style="text-align: center; color: var(--text-secondary); margin: 1.5rem 0; font-size: 1.1rem;">
+                <i class="fas fa-quote-left" style="color: var(--neon-purple); margin-right: 0.5rem;"></i>
+                Experienced data warrior specializing in advanced analytics, AI/ML spells, and IoT artifacts. 
+                Currently mastering Data Science at SRM Valliammai Engineering College.
+                <i class="fas fa-quote-right" style="color: var(--neon-purple); margin-left: 0.5rem;"></i>
+            </p>
+
+            <div class="character-actions">
+                <a href="#inventory" class="game-btn game-btn-primary">
+                    <i class="fas fa-sword"></i> View Arsenal
+                </a>
+                <a href="#boss" class="game-btn game-btn-secondary">
+                    <i class="fas fa-envelope"></i> Initiate Contact
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quest Log Section (About/Education) -->
+    <section class="quest-section" id="quest">
+        <div class="quest-container">
+            <h2 class="section-title">Quest Log</h2>
+            <div class="quest-log">
+                <div class="quest-item">
+                    <div class="quest-checkbox"><i class="fas fa-check"></i></div>
+                    <div class="quest-content">
+                        <h3>Main Quest: Master the Data Arts</h3>
+                        <p>Pursuing M.Tech in Data Science at SRM Valliammai Engineering College, Chennai. Expected completion: April 2027.</p>
+                        <div class="quest-reward">+5000 XP | +INT | New Skill Tree Unlocked</div>
+                    </div>
+                </div>
+                <div class="quest-item">
+                    <div class="quest-checkbox"><i class="fas fa-check"></i></div>
+                    <div class="quest-content">
+                        <h3>Side Quest: AI & Data Science Foundations</h3>
+                        <p>Completed B.Tech in Artificial Intelligence and Data Science at Vel Tech Multi Tech, Chennai. Graduated April 2025.</p>
+                        <div class="quest-reward">+3000 XP | +DEX | Base Class Unlocked</div>
+                    </div>
+                </div>
+                <div class="quest-item">
+                    <div class="quest-checkbox"><i class="fas fa-spinner fa-spin"></i></div>
+                    <div class="quest-content">
+                        <h3>Active Quest: Machine Learning Mastery</h3>
+                        <p>Internship at ZRAE GLOBALS (Jun-Jul 2023). Developed Healthcare Recommendation System frontend. 15-day intensive training completed.</p>
+                        <div class="quest-reward">+1500 XP | +ML Skill | Mentor Badge</div>
+                    </div>
+                </div>
+                <div class="quest-item">
+                    <div class="quest-checkbox"><i class="fas fa-check"></i></div>
+                    <div class="quest-content">
+                        <h3>Completed: IoT & Raspberry Pi Training</h3>
+                        <p>Internship at NSIC (Feb-Mar 2023). Built Home Automation System with team. Specialized in embedded systems and sensor integration.</p>
+                        <div class="quest-reward">+1200 XP | +IoT Skill | Team Player Badge</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skill Tree Section -->
+    <section class="skill-tree-section" id="skills">
+        <div class="quest-container">
+            <h2 class="section-title">Skill Tree</h2>
+            <div class="skill-tree-grid">
+                <div class="skill-branch" data-branch="Data Magic">
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-database"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">SQL Mastery</div>
+                            <div class="skill-node-level">Level 9 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="90"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">Power BI Visualization</div>
+                            <div class="skill-node-level">Level 8 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="85"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-eye"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">Data Visualization</div>
+                            <div class="skill-node-level">Level 9 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="88"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-branch" data-branch="Code Weaver">
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fab fa-python"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">Python Sorcery</div>
+                            <div class="skill-node-level">Level 9 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="92"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fab fa-js"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">TypeScript Casting</div>
+                            <div class="skill-node-level">Level 8 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="80"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-microchip"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">C Programming</div>
+                            <div class="skill-node-level">Level 7 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="75"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-branch" data-branch="AI Summoner">
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-brain"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">Machine Learning</div>
+                            <div class="skill-node-level">Level 8 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="85"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-crosshairs"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">YOLO / RCNN Vision</div>
+                            <div class="skill-node-level">Level 7 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="78"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-network-wired"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">IoT Systems</div>
+                            <div class="skill-node-level">Level 8 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="82"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-branch" data-branch="Mobile Forge">
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-mobile-alt"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">React Native / Expo</div>
+                            <div class="skill-node-level">Level 8 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="85"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-server"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">FastAPI Backend</div>
+                            <div class="skill-node-level">Level 8 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="80"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-node">
+                        <div class="skill-node-icon"><i class="fas fa-leaf"></i></div>
+                        <div class="skill-node-info">
+                            <div class="skill-node-name">MongoDB</div>
+                            <div class="skill-node-level">Level 7 / 10</div>
+                            <div class="skill-bar-mini">
+                                <div class="skill-bar-mini-fill" data-width="75"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inventory Section (Projects) -->
+    <section class="inventory-section" id="inventory">
+        <div class="quest-container">
+            <h2 class="section-title">Inventory</h2>
+            <div class="inventory-grid">
+                <div class="inventory-item" data-rarity="LEGENDARY">
+                    <div class="item-image">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">Crime Analyzer</h3>
+                        <p class="item-description">Legendary mobile artifact for analyzing crime patterns across Indian cities. Features AI-powered chatbot assistance and predictive analytics engine.</p>
+                        <div class="item-stats">
+                            <span class="item-stat">Expo SDK 54</span>
+                            <span class="item-stat">React Native</span>
+                            <span class="item-stat">TypeScript</span>
+                            <span class="item-stat">FastAPI</span>
+                            <span class="item-stat">MongoDB</span>
+                            <span class="item-stat">GPT-5.2</span>
+                            <span class="item-stat">Scikit-learn</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory-item" data-rarity="EPIC">
+                    <div class="item-image">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">Jrink-Juice Interface</h3>
+                        <p class="item-description">Epic frontend enchantment for a juice brand. Features smooth animations and responsive layouts that adapt to any device.</p>
+                        <div class="item-stats">
+                            <span class="item-stat">Flow AI</span>
+                            <span class="item-stat">Shadcn UI</span>
+                            <span class="item-stat">Vercel</span>
+                            <span class="item-stat">Anti-Gravity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory-item" data-rarity="RARE">
+                    <div class="item-image">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">Smart Trash Manager</h3>
+                        <p class="item-description">Rare IoT artifact for intelligent waste segregation using IOTA blockchain and sensor arrays.</p>
+                        <div class="item-stats">
+                            <span class="item-stat">C</span>
+                            <span class="item-stat">Arduino</span>
+                            <span class="item-stat">IOTA</span>
+                            <span class="item-stat">IoT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory-item" data-rarity="EPIC">
+                    <div class="item-image">
+                        <i class="fas fa-hard-hat"></i>
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">Safety Analyzer</h3>
+                        <p class="item-description">Epic computer vision spell that detects safety gear using RCNN and YOLOv5. Alerts supervisors in real-time.</p>
+                        <div class="item-stats">
+                            <span class="item-stat">Python</span>
+                            <span class="item-stat">YOLOv5</span>
+                            <span class="item-stat">RCNN</span>
+                            <span class="item-stat">GSM</span>
+                            <span class="item-stat">Arduino</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements Section (Certificates) -->
+    <section class="achievements-section" id="achievements">
+        <div class="quest-container">
+            <h2 class="section-title">Trophies</h2>
+            <div class="achievements-grid">
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <i class="fas fa-file-word"></i>
+                    </div>
+                    <h3 class="achievement-title">Office Master</h3>
+                    <p class="achievement-source">Apollo Computer Education</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="achievement-title">SQL Wizard</h3>
+                    <p class="achievement-source">Apollo Computer Education</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="achievement-title">ML Initiate</h3>
+                    <p class="achievement-source">ZRAE GLOBALS</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Boss Battle Section (Contact) -->
+    <section class="boss-section" id="boss">
+        <div class="boss-container">
+            <h2 class="boss-title">⚔️ BOSS BATTLE: CONTACT ⚔️</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Choose your communication channel to initiate the quest</p>
+            <div class="contact-arena">
+                <a href="mailto:lkishore015@gmail.com" class="contact-orb">
+                    <div class="orb-icon"><i class="fas fa-envelope"></i></div>
+                    <h3 class="orb-title">Email Portal</h3>
+                    <p class="orb-detail">lkishore015@gmail.com</p>
+                </a>
+                <a href="tel:+919445102399" class="contact-orb">
+                    <div class="orb-icon"><i class="fas fa-phone"></i></div>
+                    <h3 class="orb-title">Comms Link</h3>
+                    <p class="orb-detail">+91 94451 02399</p>
+                </a>
+                <a href="https://github.com/lkishore25" target="_blank" class="contact-orb">
+                    <div class="orb-icon"><i class="fab fa-github"></i></div>
+                    <h3 class="orb-title">GitHub Realm</h3>
+                    <p class="orb-detail">@lkishore25</p>
+                </a>
+                <a href="https://linkedin.com/in/kishoreel" target="_blank" class="contact-orb">
+                    <div class="orb-icon"><i class="fab fa-linkedin-in"></i></div>
+                    <h3 class="orb-title">LinkedIn Guild</h3>
+                    <p class="orb-detail">/in/kishoreel</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="game-footer">
+        <p>PLAYER_1 STATUS: <span>ONLINE</span> | SYSTEM: OPERATIONAL | BUILT WITH <i class="fas fa-heart" style="color: var(--neon-pink);"></i> BY KISHORE_L</p>
+    </footer>
+
+    <script>
+        // Loading Screen
+        setTimeout(() => {
+            document.getElementById('loadingScreen').classList.add('hidden');
+        }, 2500);
+
+        // Particle System
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 100;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = Math.random() > 0.5 ? '#00f3ff' : '#bc13fe';
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Draw connections
+            particles.forEach((a, index) => {
+                particles.slice(index + 1).forEach(b => {
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        ctx.strokeStyle = '#00f3ff';
+                        ctx.globalAlpha = 0.1 * (1 - distance / 100);
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Mouse interaction with particles
+        canvas.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+
+            particles.forEach(particle => {
+                const dx = mouseX - particle.x;
+                const dy = mouseY - particle.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < 150) {
+                    const force = (150 - distance) / 150;
+                    particle.x -= dx * force * 0.02;
+                    particle.y -= dy * force * 0.02;
+                }
+            });
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Skill bars animation
+        const skillBars = document.querySelectorAll('.skill-bar-mini-fill');
+        const skillObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const width = entry.target.getAttribute('data-width');
+                    entry.target.style.width = width + '%';
+                }
+            });
+        }, { threshold: 0.5 });
+
+        skillBars.forEach(bar => skillObserver.observe(bar));
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Typewriter effect for loading text
+        const loadingTexts = ['INITIALIZING SYSTEM...', 'LOADING ASSETS...', 'CALIBRATING HUD...', 'WELCOME PLAYER_1'];
+        let textIndex = 0;
+        const loadingTextEl = document.querySelector('.loading-text');
+
+        const textInterval = setInterval(() => {
+            textIndex++;
+            if (textIndex < loadingTexts.length) {
+                loadingTextEl.textContent = loadingTexts[textIndex];
+            }
+            if (textIndex >= loadingTexts.length - 1) {
+                clearInterval(textInterval);
+            }
+        }, 600);
+    </script>
+</body>
+</html>
